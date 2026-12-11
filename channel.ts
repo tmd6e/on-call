@@ -86,9 +86,9 @@ export function createChannel(
     })
     push()
   }
-  function close(key?: string, lanOnly = false) {
+  function close(key?: string, lanOnly = false, name?: string) {
     for (const [s, client] of clients) {
-      if ((key && client.key !== key) || (lanOnly && !client.lan)) continue
+      if ((name && client.name !== name) || (key && client.key !== key) || (lanOnly && !client.lan)) continue
       remove(s)
       s.close(4001)
     }

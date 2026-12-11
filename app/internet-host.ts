@@ -1,5 +1,5 @@
-import type { Peer, DataConnection } from "peerjs"
-import { validCode, newCode, lookup, securePipe, peerOptions, label } from "./internet-wire"
+import type { Peer, Link as DataConnection } from "./private-relay"
+import { roomIdentity, validCode, newCode, lookup, securePipe, peerOptions, label } from "./internet-wire"
 
 export type HostState = {
   status: "off" | "connecting" | "online" | "reconnecting" | "error"
@@ -26,7 +26,8 @@ export function hostInternet(room: string, render: (value: HostState) => void) {
     online = false,
     retries = 0
   const handles = new Set<ReturnType<typeof securePipe>>()
-  const addressKey = "on-call:internet-host:" + room
+  const addressKey = "on-call:private-host:" + room
+  const sign = roomIdentity(room)
   let code = newCode()
   try {
     const known = localStorage.getItem(addressKey)
@@ -63,6 +64,7 @@ export function hostInternet(room: string, render: (value: HostState) => void) {
     let count = 0,
       started = performance.now()
     const pipe = securePipe(dc, code, true, {
+      sign,
       open() {
         if (shutdown) return
         const socket = (local = new WebSocket(
@@ -120,7 +122,11 @@ export function hostInternet(room: string, render: (value: HostState) => void) {
   render({ status: "connecting", code: "", error: "" })
   timer = setTimeout(() => fail(unavailable), 18000)
   async function start() {
-    const [{ Peer }, options, id] = await Promise.all([import("peerjs"), peerOptions(room), lookup(code)])
+    const [{ Peer }, options, id] = await Promise.all([
+      import("./private-relay"),
+      peerOptions(room),
+      lookup(code),
+    ])
     if (shutdown) return
     const host = (peer = new Peer(id, options))
     host.on("open", () => {
@@ -131,8 +137,7 @@ export function hostInternet(room: string, render: (value: HostState) => void) {
       render({ status: "online", code, error: "" })
     })
     host.on("connection", incoming)
-    host.on("call", (call) => call.close())
-    host.on("error", (err) => {
+    host.on("error", (err: any) => {
       if (shutdown) return
       if (err.type === "unavailable-id")
         return fail(

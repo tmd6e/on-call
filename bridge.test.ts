@@ -374,3 +374,26 @@ test("bridge caps unauthenticated connections, closes malformed requests and lim
   assert.equal(peer.readyState, WebSocket.CLOSED)
   assert.match(peer.frames.at(-1).message, /too large/i)
 })
+
+test("moderation is host-only, bans persist and local codes expire", async (t) => {
+  const { room, rooms, owner, restart } = fixture(t)
+  const old = room.room.code
+  const guest = dial(room, "Alex"),
+    token = guest.frames[0].token
+  for (const type of ["room.ban", "room.kick", "room.rotate"])
+    assert.match((await guest.act(type, { name: "Morgan" })).error, /host/)
+  await assert.rejects(room.action(owner.key, "room.kick", { name: "Morgan" }))
+  await room.action(owner.key, "room.rotate")
+  assert.notEqual(room.room.code, old)
+  assert.throws(() => rooms.join({ name: "Other", code: old }, () => ""), /not found/)
+  await room.action(owner.key, "room.kick", { name: "Alex" })
+  assert.equal(guest.readyState, WebSocket.CLOSED)
+  const again = dial(room, "Alex", token)
+  assert.equal(again.frames[0].kind, "joined")
+  await room.action(owner.key, "room.ban", { name: "Alex" })
+  assert.equal(again.readyState, WebSocket.CLOSED)
+  const next = restart()
+  denied(dial(next, "Other"), /locked/)
+  await next.action(owner.key, "room.lock", { locked: false })
+  denied(dial(next, "Other", token), /banned/)
+})

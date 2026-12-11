@@ -211,6 +211,11 @@ function Room({ state: s, act, live, notify, internet, compact = false }: RoomPr
     fail("")
     try {
       await act(type, body)
+      if (type === "room.rotate") {
+        localStorage.removeItem("on-call:private-host:" + r.id)
+        if (sharing) internet?.enable()
+        notify?.("Room codes replaced. Share the new code privately.")
+      }
       if (type === "room.leave") {
         window.location.assign(location.protocol === "file:" ? location.pathname + "?menu=1" : "/?menu=1")
         return
@@ -229,6 +234,18 @@ function Room({ state: s, act, live, notify, internet, compact = false }: RoomPr
         <button className="rm-lock" onClick={() => run("room.lock", { locked: !r.locked })} disabled={!!busy}>
           {r.locked ? <LockOpen /> : <Lock />}
           {r.locked ? "Unlock room" : "Lock room"}
+        </button>
+      )}
+      {canManage && (
+        <button
+          disabled={!!busy}
+          onClick={() =>
+            window.confirm(
+              "Replace both room codes? Internet guests will disconnect and need the new code.",
+            ) && run("room.rotate")
+          }
+        >
+          Rotate codes
         </button>
       )}
       <button className="rm-leave" onClick={() => run("room.leave")} disabled={!!busy}>
@@ -273,6 +290,29 @@ function Room({ state: s, act, live, notify, internet, compact = false }: RoomPr
               <div className="rm-name">
                 <strong>{name}</strong>
                 {name === s.user && <small>you</small>}
+                {canManage && !host && (
+                  <span className="rm-moderate">
+                    {["Kick", "Ban"].map((a) => (
+                      <button
+                        key={a}
+                        disabled={!!busy}
+                        onClick={() =>
+                          window.confirm(
+                            a +
+                              " " +
+                              name +
+                              "? " +
+                              (a === "Ban"
+                                ? "This blocks their current identity and locks the room."
+                                : "They can rejoin an unlocked room."),
+                          ) && run("room." + a.toLowerCase(), { name })
+                        }
+                      >
+                        {a}
+                      </button>
+                    ))}
+                  </span>
+                )}
               </div>
               <span
                 className={
@@ -407,12 +447,12 @@ function Room({ state: s, act, live, notify, internet, compact = false }: RoomPr
       <div className="rm-consent rm-internet-consent" role="group" aria-label="Confirm internet play">
         <strong>Invite friends over the internet?</strong>
         <p>
-          Friends can use <b>Join room</b> in their game or open a guest file in their browser. Keep this host
-          tab open while you play.
+          Friends can use <b>Join room</b> in their game or open the guest website. Keep this host tab open
+          while you play.
         </p>
         <p>
-          PeerJS Cloud introduces your browsers. Direct connections may reveal your IP addresses to each
-          other. Share the code privately with people you trust.
+          An encrypted relay keeps player IP addresses hidden from other players. Share the code privately
+          with people you trust.
         </p>
         <div>
           <button onClick={() => askInternet(false)}>Cancel</button>
@@ -475,8 +515,15 @@ function Room({ state: s, act, live, notify, internet, compact = false }: RoomPr
           <p>
             {hold || (
               <>
-                Share this code privately. Friends enter it in <b>Join room</b>. If they don’t have the game,
-                send them the guest file to open in a browser.
+                Share this code privately and send friends the{" "}
+                <a
+                  href="https://join-on-call-tmd6e.silveryshrew.chatgpt.site"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  guest website
+                </a>
+                .
               </>
             )}
           </p>

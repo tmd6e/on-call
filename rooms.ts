@@ -20,6 +20,7 @@ type Room = {
   // Unlike members, these hashes can never authenticate an HTTP or LAN request.
   // Keep a departed guest's hash so a new invitation can reclaim the same identity.
   remoteGuests?: string[]
+  banned?: string[]
 }
 type Sharing = {
   origin: string
@@ -70,6 +71,7 @@ export function createRooms(dir: string, sharing: Sharing) {
       (name) => ready.delete(name),
     )
     function remoteGuest(name: string, credential: string) {
+      if (room.banned?.includes(hash(credential))) throw Error("You are banned from this room.")
       if (credential) {
         if (!room.remoteGuests?.includes(hash(credential)) || engine.isHost(credential))
           throw Error("This guest session is not valid for this room.")
@@ -106,7 +108,20 @@ export function createRooms(dir: string, sharing: Sharing) {
         else ready.delete(player.name)
       } else if (type.startsWith("room.")) {
         if (!host) throw Error("Only the host can do that.")
-        if (type === "room.start") {
+        if (type === "room.kick" || type === "room.ban") {
+          if (typeof b.name !== "string") throw Error("Choose a player.")
+          const digest = engine.releaseGuest(b.name, true)
+          if (type === "room.ban") {
+            ;(room.banned ??= []).push(digest)
+            room.locked = true
+          }
+          room.members = room.members.filter((x) => x !== digest)
+          channel.close(undefined, false, b.name)
+        } else if (type === "room.rotate") {
+          let next = newCode()
+          while (rooms.some((r) => r.code === next)) next = newCode()
+          room.code = next
+        } else if (type === "room.start") {
           room.started = true
           ready.clear()
         } else if (type === "room.lock" && typeof b.locked === "boolean") room.locked = b.locked
@@ -190,6 +205,7 @@ export function createRooms(dir: string, sharing: Sharing) {
     const room = rooms.find((r) => r.code === code && (!lan || sharing.isShared(r.id)))
     if (!room) throw Error("Room not found. Check the code and make sure you’re on the host’s server.")
     const current = cookie(room.id)
+    if (room.banned?.includes(hash(current))) throw Error("You are banned from this room.")
     if (current && room.remoteGuests?.includes(hash(current)))
       throw Error("Use the internet invitation to rejoin.")
     if (current && room.members.includes(hash(current))) return { id: room.id, key: current }

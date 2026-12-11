@@ -238,8 +238,8 @@ export function RoomEntry({ kind, current, login, api, back, initialCode }: Room
             </fieldset>
           ) : standalone || invite.code.length === 16 ? (
             <p className="room-privacy">
-              Only join people you trust. PeerJS introduces your browsers. Players may see each other’s IP
-              address. The host needs to stay online.
+              Only join people you trust. An encrypted relay keeps players’ IP addresses private from one
+              another. The host needs to stay online.
             </p>
           ) : (
             <details className="room-rejoin">

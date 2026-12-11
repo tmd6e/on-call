@@ -132,8 +132,8 @@ export function createEngine(dir: string, seed = 1, mode: Mode = "career") {
     save()
     return key
   }
-  function releaseGuest(key: string) {
-    const p = identify(key)
+  function releaseGuest(key: string, byName = false) {
+    const p = byName ? w.players.find((p) => p.name === key) : identify(key)
     if (!p || w.players[0] === p) throw Error("Only a guest can release a seat.")
     w.players.splice(w.players.indexOf(p), 1)
     const departed = (w.departed ??= [])
@@ -144,6 +144,7 @@ export function createEngine(dir: string, seed = 1, mode: Mode = "career") {
     if (incident?.owner === p.name) incident.owner = w.onCall
     add("person", "Left the room", p.name)
     save()
+    return p.key
   }
   function addPlayer(name: string, invitation?: { invite: string; bootstrap: boolean }) {
     const clean = required(name, 28).replace(/\s+/g, " ")

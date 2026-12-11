@@ -1,4 +1,4 @@
-import type { Peer } from "peerjs"
+import type { Peer } from "./private-relay"
 import { lookup, randomId, label, securePipe, peerOptions, supported, validCode } from "./internet-wire"
 
 export type Connection = {
@@ -66,7 +66,7 @@ export function playOnline(
   const lost = "Lost contact with the room. Check that the host still has internet play on."
   const noRoom = "Couldn’t find that room. Check the internet code and ask the host to keep the game open."
   const blocked =
-    "The browsers couldn’t connect. Check your networks, then try again. Some firewalls block WebRTC."
+    "The browsers couldn’t connect. Check your networks, then try again. Check that both players have updated the game."
   const unavailable =
     "Couldn’t reach the room discovery service. Check your internet connection and try again."
   async function start(again = false) {
@@ -84,18 +84,13 @@ export function playOnline(
     timeout = setTimeout(() => end(unavailable, again), 14000)
     try {
       const [{ Peer }, options, target] = await Promise.all([
-        import("peerjs"),
+        import("./private-relay"),
         peerOptions(),
         lookup(game.code),
       ])
       if (disposed || run !== version) return
-      key = "on-call:seat:" + target
-      try {
-        token = localStorage.getItem(key) || token
-      } catch {}
       const client = (peer = new Peer("player-" + randomId(), options))
-      client.on("call", (call) => call.close())
-      client.on("connection", (dc) => dc.close())
+      client.on("connection", (dc: any) => dc.close())
       client.on("open", () => {
         if (run !== version) return
         clearTimeout(timeout)
@@ -104,7 +99,11 @@ export function playOnline(
         const dc = client.connect(target, { label, reliable: true, serialization: "raw" })
         if (!dc) return end(blocked, again)
         pipe = securePipe(dc, game.code, false, {
-          open() {
+          open(identity) {
+            key = "on-call:verified-seat:" + identity
+            try {
+              token = localStorage.getItem(key) || ""
+            } catch {}
             if (run === version)
               pipe!.send(JSON.stringify({ kind: "join", name: game.name, token: token || undefined }))
           },
@@ -157,7 +156,7 @@ export function playOnline(
           },
         })
       })
-      client.on("error", (e) => {
+      client.on("error", (e: any) => {
         if (run !== version || ready) return
         end(e.type === "peer-unavailable" ? noRoom : e.type === "webrtc" ? blocked : unavailable, again)
       })

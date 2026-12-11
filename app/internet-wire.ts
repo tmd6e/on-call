@@ -1,11 +1,11 @@
-import type { DataConnection, PeerOptions } from "peerjs"
+import type { Link as DataConnection } from "./private-relay"
 
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const utf8 = new TextEncoder()
 const text = new TextDecoder("utf-8", { fatal: true })
 export const label = "on-call-v1"
 export const validCode = (code: string) => /^[A-HJ-NP-Z2-9]{16}$/.test(code)
-export const supported = () => typeof RTCPeerConnection !== "undefined" && !!globalThis.crypto?.subtle
+export const supported = () => !!globalThis.crypto?.subtle
 export const newCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => alphabet[b & 31]).join("")
 export const randomId = () => hex(crypto.getRandomValues(new Uint8Array(16)))
@@ -21,39 +21,40 @@ export async function lookup(code: string) {
     ).slice(0, 36)
   )
 }
-export async function peerOptions(room?: string): Promise<PeerOptions> {
-  const iceServers: RTCIceServer[] = [
-    { urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
-  ]
-  const options: PeerOptions = { secure: true, debug: 0, config: { iceServers } }
-  if (process.env.NEXT_PUBLIC_GUEST_ONLY === "yes" || location.protocol === "file:") return options
-  const req = await fetch("/api/online/config" + (room ? "?room=" + encodeURIComponent(room) : ""), {
-    cache: "no-store",
-    signal: AbortSignal.timeout(6500),
-  })
-  if (!req.ok) throw Error("Open the game on this computer’s localhost address or use the guest file.")
-  const data = await req.json()
-  if (data.signal) {
-    const target = new URL(data.signal)
-    const secure = target.protocol === "https:"
-    options.host = target.hostname
-    options.port = Number(target.port || (secure ? 443 : 80))
-    options.path = target.pathname
-    options.secure = secure
-    if (data.localSignal) iceServers.length = 0
+export async function peerOptions(_room?: string) {
+  return {}
+}
+// Sign the fresh handshake with a per-room identity. A different room cannot trick
+// a returning browser into sending its saved seat after a code rotation.
+const signing = { name: "ECDSA", namedCurve: "P-256" }
+const digest = { name: "ECDSA", hash: "SHA-256" }
+export async function roomIdentity(room: string) {
+  const id = "on-call:room-identity:" + room
+  let jwk: JsonWebKey | undefined
+  try {
+    jwk = JSON.parse(localStorage.getItem(id) || "null")
+  } catch {}
+  if (!jwk) {
+    const pair = await crypto.subtle.generateKey(signing, true, ["sign", "verify"])
+    jwk = await crypto.subtle.exportKey("jwk", pair.privateKey)
+    try {
+      localStorage.setItem(id, JSON.stringify(jwk))
+    } catch {}
   }
-  if (room && data.turn) iceServers.push(data.turn)
-  return options
+  const key = await crypto.subtle.importKey("jwk", jwk, signing, false, ["sign"])
+  return async (challenge: string) =>
+    [jwk!.x, jwk!.y, hex(new Uint8Array(await crypto.subtle.sign(digest, key, utf8.encode(challenge))))].join(
+      ".",
+    )
 }
-function fingerprint(description: RTCSessionDescription | null) {
-  const fp = description?.sdp.match(/^a=fingerprint:sha-256 ([0-9a-f:]+)/im)?.[1]
-  if (!fp) throw Error("Missing browser certificate.")
-  return fp.toUpperCase()
+type Receiver = {
+  sign?: ReturnType<typeof roomIdentity>
+  open(identity: string): void
+  packet: (data: string) => void
+  close: (reason: string) => void
 }
-
-type Receiver = { open(): void; packet: (data: string) => void; close: (reason: string) => void }
-// Bind proof of the room secret to both browser certificates and fresh nonces.
-// A signaling server cannot splice together two independent DTLS sessions.
+// Bind proof of the room secret to both ephemeral public keys and fresh nonces.
+// A signaling server cannot splice together two independent ECDH sessions.
 export function securePipe(dc: DataConnection, code: string, host: boolean, receiver: Receiver) {
   const max = host ? 128000 : 12 * 1024 * 1024
   let closed = false,
@@ -70,8 +71,7 @@ export function securePipe(dc: DataConnection, code: string, host: boolean, rece
     ["sign", "verify"],
   )
   const timer = setTimeout(
-    () =>
-      close("The browsers couldn’t connect. Check your network or ask the host to configure a TURN relay."),
+    () => close("The room did not respond. Check the code and make sure the host has the security update."),
     18000,
   )
   function close(reason = "Connection closed.") {
@@ -106,20 +106,39 @@ export function securePipe(dc: DataConnection, code: string, host: boolean, rece
     if (closed) return
     if (!transcript) {
       if (typeof value !== "string" || !/^hello:[a-f0-9]{32}$/.test(value)) throw Error()
-      const mine = nonce + "/" + fingerprint(dc.peerConnection.localDescription)
-      const theirs = value.slice(6) + "/" + fingerprint(dc.peerConnection.remoteDescription)
+      const mine = nonce + "/" + dc.local
+      const theirs = value.slice(6) + "/" + dc.remote
       transcript = label + "/" + (host ? mine + "/" + theirs : theirs + "/" + mine)
       const proof = await crypto.subtle.sign(
         "HMAC",
         await key,
         utf8.encode((host ? "host/" : "guest/") + transcript),
       )
-      if (!closed) dc.send("proof:" + hex(new Uint8Array(proof)))
+      const stamp = host ? ":" + (await (await receiver.sign!)(transcript)) : ""
+      if (!closed) dc.send("proof:" + hex(new Uint8Array(proof)) + stamp)
       return
     }
     if (!ready) {
-      if (typeof value !== "string" || !/^proof:[a-f0-9]{64}$/.test(value)) throw Error()
-      const proof = Uint8Array.from(value.slice(6).match(/../g)!, (b) => parseInt(b, 16))
+      if (typeof value !== "string" || !/^proof:[a-f0-9]{64}$/.test(value.slice(0, 70))) throw Error()
+      let identity = ""
+      if (!host) {
+        const [x, y, sig] = value.slice(71).split(".")
+        if (!/^[a-f0-9]{128}$/.test(sig)) throw Error()
+        const pub = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x, y }, signing, false, [
+          "verify",
+        ])
+        if (
+          !(await crypto.subtle.verify(
+            digest,
+            pub,
+            Uint8Array.from(sig.match(/../g)!, (b) => parseInt(b, 16)),
+            utf8.encode(transcript),
+          ))
+        )
+          throw Error()
+        identity = x + "." + y
+      }
+      const proof = Uint8Array.from(value.slice(6, 70).match(/../g)!, (b) => parseInt(b, 16))
       if (
         !(await crypto.subtle.verify(
           "HMAC",
@@ -132,7 +151,7 @@ export function securePipe(dc: DataConnection, code: string, host: boolean, rece
       if (closed) return
       clearTimeout(timer)
       ready = true
-      receiver.open()
+      receiver.open(identity)
       return
     }
     if (!(value instanceof ArrayBuffer) || value.byteLength < 2 || value.byteLength > 12001) throw Error()
@@ -152,7 +171,7 @@ export function securePipe(dc: DataConnection, code: string, host: boolean, rece
     receiver.packet(text.decode(data))
   }
   let sequence = Promise.resolve()
-  dc.on("data", (data) => {
+  dc.on("data", (data: unknown) => {
     sequence = sequence.then(() => read(data)).catch(() => close("Unable to verify the room connection."))
   })
   dc.on("open", () => {

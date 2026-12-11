@@ -121,11 +121,13 @@ The default is off. Enabled pages transmit simulated incident IDs and symptoms t
 
 Open **Join room** in an updated copy of On Call and enter the four groups of characters and a display name. Spaces and hyphens are optional. Friends without the game can use **Download guest file** in the host lobby. The host sends them the resulting `Join On Call.html` once. Save that file and open it in a current desktop browser such as Chrome or Edge. It contains the playable guest client and no invitation, saves or server credentials. Guests need no Node.js, Git or account. Keep the same browser profile and file location to reclaim a seat after a disconnect. Only open a guest file from a trusted source.
 
-Internet play is opt-in per room. **Stop internet play** disconnects internet guests and leaves local play running. Refreshing the host tab resumes sharing. The same browser remembers that room’s code when you go online again. Create a new room for a fresh code. Treat the code as a password. Anyone with it can join an unlocked room and play with the shared company, including editing the simulated code and database. Hosting, external integrations and phone setup stay local.
+Internet play is opt-in per room. **Stop internet play** disconnects internet guests and leaves local play running. Refreshing the host tab resumes sharing. The same browser remembers that room’s code when you go online again. Use **Rotate codes** to invalidate both invitations. Internet guests must enter the new code. Keep the same browser profile to reclaim your seat. Treat the code as a password. Anyone with it can join an unlocked room and play with the shared company, including editing the simulated code and database. Hosting, external integrations and phone setup stay local.
 
-PeerJS Cloud introduces browsers using a one-way digest of the code. Google and Cloudflare STUN servers help find usable network addresses. These services can see connection metadata. Direct connections can reveal IP addresses to other players. The browsers verify the room secret and exchange game data through encrypted WebRTC channels. The host’s game server and files stay on the host machine.
+**Kick** removes a seat. **Ban** blocks the saved credential and locks the room. Rotate both codes before reopening. A browser with cleared storage or another profile can present a new identity. Keep the room locked when everyone has arrived.
 
-If a join fails, check that the host tab is open, the room has a free seat and the host still shows **Internet**. A firewall or a restrictive router can prevent direct WebRTC connections even when discovery works. Try another network or use an optional TURN relay. To use your own relay, set `ON_CALL_TURN_URLS` (comma-separated TURN addresses), `ON_CALL_TURN_USERNAME` and `ON_CALL_TURN_CREDENTIAL` in the local host server’s environment before starting. A relay address looks like `turns:relay.example.org:5349?transport=tcp`. Only the authenticated room host on a loopback-bound server receives these credentials. The standalone file needs no changes. Some managed networks block WebRTC entirely.
+Internet play uses an HTTPS relay with ephemeral P-256 ECDH, AES-GCM and room-secret proofs. A per-room signing key lets guests recognize the same host after a rotation. The relay receives network addresses and traffic metadata. Other players receive encrypted packets without IP addresses. Relay messages expire after 15 seconds and expired records are cleaned up during later traffic. There is no direct connection fallback. LAN play is separate and exposes network addresses.
+
+If joining fails, update the host, refresh the guest site and check the host tab, seat count and lock. Older WebRTC builds cannot join relay rooms. Use localhost for hosting. Never give anyone your browser storage, game data directory or host key.
 
 ### Local play and private servers
 
@@ -142,7 +144,7 @@ $env:PUBLIC_URL = "https://your-private-game.example"
 node game.mjs
 ```
 
-On a privately hosted server, the host enters the key from the data directory on the job offer form. Sign in as the server host to create rooms on a remotely configured server. One solo company and multiple independent rooms can run at once. For private PeerJS discovery, set `ON_CALL_SIGNAL` on both full installations to the same HTTPS PeerServer base URL. The standalone file always uses public PeerJS discovery.
+On a privately hosted server, the host enters the key from the data directory on the job offer form. Sign in as the server host to create rooms on a remotely configured server. One solo company and multiple independent rooms can run at once.
 
 ## Source build and services
 
@@ -152,7 +154,7 @@ Run `node monitor-smoke.mjs ../portable` from the source directory to test the w
 
 The optional Compose profile includes the game, a mock payment authorization service, Redis telemetry queue, PostgreSQL analytics worker and Prometheus. Set WAREHOUSE_PASSWORD to a private random value and run `docker compose up --build -d`. Retrieve the first host key privately with `docker compose exec game cat /app/data/host-key.txt`. Open http://localhost:3210. Prometheus is on http://localhost:9090 and exposes the parcel_production metric. Stopping the payments container breaks checkout after its authorization probe fails. Restart it to restore the provider. The game database remains SQLite. PostgreSQL stores sampled metrics and recent receipts for analytics, not the authoritative transaction ledger. Local play simulates payment and worker behavior in process.
 
-To check the multiplayer, tutorial and Sandbox flows, build a separate test copy with `node make-portable.mjs ../rooms-test-build`. Then run `node rooms-smoke.mjs`, `node tutorial-smoke.mjs` or `node sandbox-smoke.mjs --studio`. For internet play, use `node make-portable.mjs ../internet-test-build` and `node internet-smoke.mjs`. It uses two isolated game servers and a loopback signaling fixture with real WebRTC channels. The tests use temporary saves and separate player profiles. Set `CHROMIUM_PATH` to override the browser location and `ON_CALL_TEST_OUTPUT` to choose an existing folder for evidence. The production build also generates `out/Join-On-Call.html`.
+To check the multiplayer, tutorial and Sandbox flows, build a separate test copy with `node make-portable.mjs ../rooms-test-build`. Then run `node rooms-smoke.mjs`, `node tutorial-smoke.mjs` or `node sandbox-smoke.mjs --studio`. For the opt-in live relay test, build with `node make-portable.mjs ../secure-test-build` and run `node internet-smoke.mjs`. Run `node security-probe.mjs` to check the public endpoint. The tests use temporary saves and separate player profiles. Set `CHROMIUM_PATH` to override the browser location and `ON_CALL_TEST_OUTPUT` to choose an existing folder for evidence. The production build also generates `out/Join-On-Call.html`.
 
 Coworkers use stateful, role-specific scripts by default. To enrich chat replies, set TEAM_MODEL_URL to a trusted OpenAI-compatible chat completions endpoint, TEAM_MODEL to the model name and optionally TEAM_MODEL_KEY. HTTPS is required except for localhost. This sends up to eight messages in the relevant conversation, including names and private messages in that conversation, with role and incident context. Obtain participants’ agreement before enabling it. Model output is chat text only. Code contributions use bounded templates.
 
@@ -166,4 +168,4 @@ Coworkers use stateful, role-specific scripts by default. To enrich chat replies
 
 ## Browser guest site
 
-Send friends [Join On Call](https://join-on-call-tmd6e.silveryshrew.chatgpt.site) and share the internet code privately. Keep the host tab open. To rebuild the public guest page, run `node make-guest.mjs out/index-guest.html` and publish that file as index.html on HTTPS.
+Send friends [Join On Call](https://join-on-call-tmd6e.silveryshrew.chatgpt.site) and share the internet code privately. Keep the host tab open. Build the Worker with `node guest-worker.mjs out/Join-On-Call.html dist/server/index.js` after creating the output directory. The hosting project uses the DB binding and the schema in `relay-mail.sql`.

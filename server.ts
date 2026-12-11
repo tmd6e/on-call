@@ -96,41 +96,6 @@ const mime: Record<string, string> = {
 }
 const ws = new WebSocketServer({ noServer: true, perMessageDeflate: true, maxPayload: 512 })
 const bridgeWS = new WebSocketServer({ noServer: true, maxPayload: 128000 })
-// The signaling endpoint is selected by the installation, never by a room invitation.
-function onlineConfig(canRelay: boolean) {
-  const config: {
-    signal?: string
-    localSignal?: boolean
-    turn?: { urls: string[]; username: string; credential: string }
-  } = {}
-  if (canRelay && process.env.ON_CALL_TURN_URLS) {
-    const urls = process.env.ON_CALL_TURN_URLS.split(",").map((s) => s.trim())
-    const username = process.env.ON_CALL_TURN_USERNAME,
-      credential = process.env.ON_CALL_TURN_CREDENTIAL
-    if (
-      !username ||
-      !credential ||
-      urls.some(
-        (url) => !/^turns?:(?:[a-z\d.-]+|\[[a-f\d:]+\])(?::\d{1,5})?(?:\?transport=(?:tcp|udp))?$/i.test(url),
-      )
-    )
-      throw Error("Check the TURN addresses and credentials in your game server settings.")
-    config.turn = { urls, username, credential }
-  }
-  const override = process.env.ON_CALL_SIGNAL
-  if (!override) return config
-  const url = new URL(override)
-  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
-  if (
-    (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  )
-    throw Error("Use a secure signaling URL or loopback.")
-  return { ...config, signal: url.href, localSignal: loopback }
-}
 const solo = createChannel(() => engine)
 const roomCookie = (req: IncomingMessage) => (id: string) => {
   if (!/^[a-f0-9]{24}$/.test(id)) return ""
@@ -166,7 +131,7 @@ const handle: RequestListener = async (req, res) => {
       const room = id !== null ? rooms.access(id, key, lan) : undefined
       const p = id !== null ? room?.engine.identify(key) : lan ? undefined : engine?.identify(key)
       if (!lan && req.method === "GET" && url.pathname === "/api/online/config")
-        return json(200, onlineConfig(local && !!room?.engine.isHost(key)))
+        return json(200, { transport: "encrypted-relay" })
       if (req.method === "GET" && url.pathname === "/api/rooms/mine")
         return json(200, rooms.mine(cookie, lan))
       if (req.method === "GET" && url.pathname === "/api/state" && (id !== null || lan))

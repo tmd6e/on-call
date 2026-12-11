@@ -888,3 +888,23 @@
     font-size: 11px;
   }
 }
+.rm-moderate {
+  display: flex;
+  gap: 8px;
+}
+.rm-room .rm-moderate button {
+  font-size: 12px;
+  padding: 3px 6px;
+  min-height: 26px;
+  color: #963628;
+  box-shadow: none;
+}
+.rm-room .rm-name:has(.rm-moderate) {
+  flex-wrap: wrap;
+}
+.rm-moderate {
+  flex-basis: 100%;
+}
+.rm-controls {
+  flex-wrap: wrap;
+}
