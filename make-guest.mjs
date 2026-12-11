@@ -46,7 +46,7 @@ const [bundle, icon] = await Promise.all([
     target: "es2022",
     format: "iife",
     jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_GUEST_ONLY": '"yes"' },
     bundle: true,
     write: false,
     minify: true,

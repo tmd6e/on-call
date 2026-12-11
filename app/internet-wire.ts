@@ -26,7 +26,7 @@ export async function peerOptions(room?: string): Promise<PeerOptions> {
     { urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
   ]
   const options: PeerOptions = { secure: true, debug: 0, config: { iceServers } }
-  if (location.protocol === "file:") return options
+  if (process.env.NEXT_PUBLIC_GUEST_ONLY === "yes" || location.protocol === "file:") return options
   const req = await fetch("/api/online/config" + (room ? "?room=" + encodeURIComponent(room) : ""), {
     cache: "no-store",
     signal: AbortSignal.timeout(6500),

@@ -163,3 +163,7 @@ Coworkers use stateful, role-specific scripts by default. To enrich chat replies
 - [Cloudflare’s rollback postmortem](https://blog.cloudflare.com/5-december-2025-outage/) informed production freezes, rollback and the stability check.
 - [Stripe’s retry guidance](https://stripe.com/blog/idempotency) informed idempotent checkout. Replay an existing receipt and verify no second charge occurs.
 - [Scam With Your Friends](https://store.steampowered.com/app/4954910/Scam_With_Your_Friends/) inspired the shared office, quota pressure and performance review. The office geometry, characters, dialogue and challenges were built for this game.
+
+## Browser guest site
+
+Send friends [Join On Call](https://join-on-call-tmd6e.silveryshrew.chatgpt.site) and share the internet code privately. Keep the host tab open. To rebuild the public guest page, run `node make-guest.mjs out/index-guest.html` and publish that file as index.html on HTTPS.

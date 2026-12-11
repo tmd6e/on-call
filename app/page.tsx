@@ -244,7 +244,7 @@ export default function Home() {
           )
           return
         }
-        if (location.protocol === "file:") {
+        if (process.env.NEXT_PUBLIC_GUEST_ONLY === "yes" || location.protocol === "file:") {
           setEntry("joinRoom")
           ask({ standalone: true, login: true, guestOnly: true })
           return
