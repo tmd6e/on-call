@@ -1,0 +1,279 @@
+.oc-editor {
+  --edit-bg: #11151e;
+  --edit-subtle: #191f2c;
+  --edit-line: #2b3446;
+  --edit-fg: #d5deed;
+  --edit-muted: #7f8da7;
+  --edit-blue: #81c8ff;
+  --edit-mono: "JetBrains Mono Variable", Consolas, monospace;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  background: var(--edit-bg);
+  color: var(--edit-fg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color-scheme: dark;
+}
+.oc-editor .cm-editor {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  font: 13px/1.7 var(--edit-mono);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  border: 0;
+}
+.oc-editor .cm-editor.cm-focused {
+  outline: none;
+}
+.oc-editor .cm-editor .cm-scroller {
+  font: inherit;
+  line-height: inherit;
+  overflow: auto;
+  scrollbar-color: #394457 transparent;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.oc-editor .cm-content {
+  padding: 13px 0 65px;
+  caret-color: #ecf6ff;
+}
+.oc-editor .cm-content:focus {
+  outline: 0;
+}
+.oc-editor .cm-content .cm-line {
+  padding: 0 30px 0 14px;
+}
+.oc-editor .cm-cursor,
+.oc-editor .cm-dropCursor {
+  border-left: 2px solid #87d8ff;
+}
+.oc-editor .cm-gutters {
+  color: #64748e;
+  background: var(--edit-bg);
+  border-right: 1px solid #202838;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.oc-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 34px;
+  padding: 0 5px 0 7px;
+}
+.oc-editor .cm-foldGutter .cm-gutterElement {
+  min-width: 18px;
+  text-align: center;
+}
+.oc-editor .cm-foldGutter span {
+  color: #798ba8;
+}
+.oc-editor .cm-foldGutter span:hover {
+  color: #dae7fb;
+}
+.oc-editor .cm-foldPlaceholder {
+  color: #83c7e9;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 3px;
+  background: #273854;
+}
+.oc-editor .cm-activeLine,
+.oc-editor .cm-activeLineGutter {
+  background: #192130;
+}
+.oc-editor .cm-activeLineGutter {
+  color: #becce0;
+}
+.oc-editor .cm-selectionBackground {
+  background: #273b58 !important;
+}
+.oc-editor .cm-editor.cm-focused .cm-selectionBackground {
+  background: #2d4d74 !important;
+}
+.oc-editor .cm-selectionMatch {
+  background: #26435d99;
+  border-radius: 2px;
+}
+.oc-editor .cm-matchingBracket {
+  background: #244b57 !important;
+  outline: 1px solid #5696a4;
+  color: #e3fffc;
+}
+.oc-editor .cm-nonmatchingBracket {
+  background: #6c3542 !important;
+  color: #ffd9de;
+}
+.oc-editor .cm-relayGhost {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.oc-editor .cm-relayGhost::after {
+  content: attr(data-suffix);
+  color: #8594aa;
+  opacity: 0.84;
+  font-style: italic;
+}
+.oc-editor .cm-lintRange-error {
+  text-decoration-color: #ff7c89;
+}
+.oc-editor .cm-lint-marker {
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+}
+.oc-editor .cm-gutter-lint {
+  min-width: 16px;
+  order: -1;
+}
+.oc-editor .cm-tooltip,
+.oc-editor .cm-tooltip.cm-tooltip-autocomplete {
+  font: 12px/1.55 var(--edit-mono);
+  background: #1c2332;
+  border: 1px solid #36435b;
+  color: #d8e2f0;
+  border-radius: 6px;
+  box-shadow: 0 10px 25px #050a1666;
+  overflow: hidden;
+}
+.oc-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+  font: inherit;
+  max-width: min(420px, 75vw);
+  max-height: min(230px, 38vh);
+  scrollbar-width: thin;
+  scrollbar-color: #3e4e6a transparent;
+}
+.oc-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  padding: 3px 10px 3px 4px;
+}
+.oc-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: #284870;
+  color: #f2f8ff;
+}
+.oc-editor .cm-completionIcon {
+  color: #bdb1fc;
+  opacity: 1;
+}
+.oc-editor .cm-completionIcon-property {
+  color: #76dbd6;
+}
+.oc-editor .cm-completionIcon-function {
+  color: #ecce9c;
+}
+.oc-editor .cm-completionMatchedText {
+  color: #8dcdff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.oc-editor .cm-completionDetail {
+  margin-left: 1.3em;
+  color: #a7b6cf;
+  font-size: 11px;
+}
+.oc-editor .cm-tooltip.cm-completionInfo {
+  padding: 9px 12px;
+  max-width: 235px;
+  font:
+    12px/1.55 "Inter Variable",
+    Arial,
+    sans-serif;
+}
+.oc-editor .cm-tooltip-lint {
+  max-width: min(425px, 70vw);
+  overflow-wrap: anywhere;
+}
+.oc-editor .cm-diagnostic {
+  padding: 7px 12px;
+  color: var(--edit-fg);
+}
+.oc-editor .cm-diagnosticSource {
+  color: #a0b0c7;
+}
+.oc-editor .cm-panels {
+  background: var(--edit-subtle);
+  color: var(--edit-fg);
+  border-color: var(--edit-line);
+}
+.oc-editor .cm-panel.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  font:
+    12px/1.4 "Inter Variable",
+    Arial,
+    sans-serif;
+  padding: 6px 30px 6px 8px;
+  gap: 3px;
+}
+.oc-editor .cm-panel.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.oc-editor .cm-search input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  accent-color: #81c8ff;
+}
+.oc-editor .cm-panel .cm-textfield,
+.oc-editor .cm-panel .cm-button,
+.oc-editor .cm-panel button[name="close"] {
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 7px;
+  border: 1px solid #34425a;
+  border-radius: 4px;
+  background: #263248;
+  color: var(--edit-fg);
+  font: inherit;
+  line-height: 1.4;
+}
+.oc-editor .cm-panel input.cm-textfield {
+  width: min(210px, 56vw);
+  background: #111823;
+}
+.oc-editor .cm-panel button[name="close"] {
+  right: 6px;
+  top: 4px;
+  padding: 2px 5px;
+  background: transparent;
+  border: 0;
+  font-size: 16px;
+}
+.oc-editor .cm-panel button:hover {
+  background: #354461;
+}
+.oc-editor .cm-panel input:focus-visible,
+.oc-editor .cm-panel button:focus-visible {
+  outline: 1px solid var(--edit-blue);
+  outline-offset: 0;
+}
+.oc-editor .cm-searchMatch {
+  background-color: #705528;
+  outline: 1px solid #d5ad51;
+}
+.oc-editor .cm-searchMatch.cm-searchMatch-selected {
+  background-color: #264f75;
+  outline-color: #8ec8ec;
+}
+@media (max-width: 640px) {
+  .oc-editor .cm-editor {
+    font-size: 12px;
+  }
+  .oc-editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 24px;
+    padding: 0 3px;
+  }
+  .oc-editor .cm-content .cm-line {
+    padding-left: 9px;
+  }
+  .oc-editor .cm-foldGutter .cm-gutterElement {
+    min-width: 14px;
+  }
+}

@@ -1,0 +1,233 @@
+.ofc,
+.ofc-fallback {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: #7897a2;
+  user-select: none;
+  isolation: isolate;
+}
+.ofc canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  cursor: auto;
+}
+.ofc[data-look="mouse"] canvas {
+  cursor: none;
+}
+.ofc[data-look="cursor"] .ofc-reticle {
+  visibility: hidden;
+}
+.ofc[data-look="cursor"] .ofc-alt {
+  color: #ffda48;
+}
+.ofc[data-look="cursor"] .ofc-alt kbd {
+  background: #ffda48;
+  color: #172138;
+  border-color: #ffda48;
+}
+.ofc-preview,
+.ofc[data-blocked],
+.ofc[data-approaching],
+.ofc[data-approaching] .ofc-help button {
+  pointer-events: none;
+}
+.ofc[data-approaching] .ofc-reticle,
+.ofc[data-approaching] .ofc-help,
+.ofc[data-approaching] .ofc-stick {
+  visibility: hidden;
+}
+.ofc-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: white;
+  box-shadow:
+    0 0 0 1.5px #1420349c,
+    0 1px 6px #0007;
+}
+.ofc-reticle.ready {
+  box-shadow:
+    0 0 0 2px #192239,
+    0 0 0 4px #fff3a9,
+    0 2px 8px #14203469;
+}
+.ofc-help {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+  font:
+    650 13px/1.3 "Space Grotesk Variable",
+    "Inter Variable",
+    Arial,
+    sans-serif;
+  color: white;
+}
+.ofc-help button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffda48;
+  border: 3px solid #192238;
+  border-radius: 8px;
+  box-shadow:
+    0 4px 0 #192238,
+    0 6px 15px #1116;
+  color: #192238;
+  padding: 8px 15px 8px 10px;
+  font-size: 16px;
+  font-weight: 800;
+  transition: transform 0.1s;
+}
+.ofc-help button:hover {
+  transform: translateY(-2px);
+  background: #ffe97d;
+}
+.ofc-help button:active {
+  transform: translateY(2px);
+}
+.ofc-help kbd {
+  font:
+    700 12px "JetBrains Mono Variable",
+    monospace;
+  display: inline-block;
+  border: 1px solid #ddd9;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.ofc-help button kbd {
+  font-size: 15px;
+  line-height: 1;
+  background: #20263a;
+  color: white;
+  padding: 6px 8px;
+  border: 0;
+}
+.ofc-keys,
+.ofc-touch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  border: 1px solid #fff2;
+  background: #111c30db;
+  box-shadow: 0 2px 7px #1113;
+  border-radius: 7px;
+  padding: 8px 14px;
+}
+.ofc-keys span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ofc-touch,
+.ofc-stick {
+  display: none;
+}
+.ofc-fallback {
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 77px, #35627420 77px 79px),
+    linear-gradient(#699bb5, #bcd8d7 50%, #819da3 50%, #546b80);
+}
+.ofc-fallback section {
+  margin: 15vh auto 5vh;
+  max-height: 73vh;
+  width: min(640px, 94%);
+  overflow: auto;
+  background: #fdf6de;
+  border: 4px solid #172138;
+  border-radius: 10px;
+  padding: 22px;
+  box-shadow: 0 6px #172138;
+  color: #172138;
+}
+.ofc-fallback h2,
+.ofc-fallback p {
+  margin: 0 0 10px;
+}
+.ofc-fallback section div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+  gap: 9px;
+}
+.ofc-fallback button {
+  min-height: 56px;
+  border: 2px solid #172138;
+  background: #ffda48;
+  color: #172138;
+  border-radius: 6px;
+  font-weight: 750;
+}
+@media (max-width: 690px) {
+  .ofc-keys {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .ofc-keys kbd {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse) {
+  .ofc-keys {
+    display: none;
+  }
+  .ofc-touch {
+    display: flex;
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+  .ofc-help {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .ofc-help button {
+    font-size: 14px;
+    padding: 7px 12px;
+  }
+  .ofc-stick {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    bottom: max(62px, 11vh);
+    left: 5vw;
+    width: 78px;
+    height: 78px;
+    border: 2px solid #fffb;
+    background: #17233b42;
+    border-radius: 100%;
+    pointer-events: none;
+  }
+  .ofc-stick i {
+    width: 31px;
+    height: 31px;
+    background: #fff9;
+    border: 2px solid white;
+    border-radius: 100%;
+    transform: translate(var(--jx, 0), var(--jy, 0));
+  }
+}

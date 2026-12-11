@@ -1,0 +1,370 @@
+.pa {
+  background: #171b26;
+  border-left: 1px solid var(--st-line);
+  width: clamp(318px, 25.5vw, 408px);
+  min-height: 0;
+  display: none;
+  flex: none;
+  flex-direction: column;
+  color: var(--st-fg);
+  font-size: 13px;
+}
+.pa.shown {
+  display: flex;
+}
+.pa-top,
+.pa-label,
+.pa-prompts button,
+.pa-send,
+.pa-context,
+.pa-send span,
+.pa-send label,
+.pa-valid,
+.pa-busy,
+.pa-decide,
+.pa-decide button,
+.pa-diff button,
+.pa-modes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pa-top {
+  height: 43px;
+  flex: none;
+  padding: 0 11px 0 16px;
+  border-bottom: 1px solid var(--st-line);
+}
+.pa-top strong {
+  font-size: 14px;
+}
+.pa-top small {
+  font-size: 10px;
+  color: #cbbfff;
+  background: #2d2845;
+  border: 1px solid #473b69;
+  border-radius: 5px;
+  padding: 1px 6px;
+  margin-right: auto;
+}
+.pa-top button,
+.pa-send button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: #a1aabf;
+}
+.pa-feed {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 12px;
+}
+.pa-zero {
+  padding-top: clamp(20px, 6vh, 78px);
+  margin: auto;
+  max-width: 340px;
+}
+.pa-orbit {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 19px;
+  transform: rotate(-7deg);
+  background: linear-gradient(150deg, #363050, #231e37);
+  border: 1px solid #443967;
+  box-shadow: 0 0 55px #8661ff26;
+}
+.pa-orbit svg {
+  transform: rotate(7deg);
+}
+.pa-zero h2 {
+  color: #eff1ff;
+  font-size: 18px;
+  letter-spacing: -0.55px;
+  text-align: center;
+  margin: 0 0 7px;
+}
+.pa-zero > p {
+  color: #9da9c2;
+  text-align: center;
+  line-height: 1.6;
+  max-width: 268px;
+  margin: auto;
+  font-size: 12.5px;
+}
+.pa-prompts {
+  display: grid;
+  gap: 7px;
+  margin-top: 24px;
+}
+.pa-prompts button {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #32394b;
+  background: #1d2230;
+  padding: 11px;
+  text-align: left;
+  gap: 10px;
+  color: #d5d9eb;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pa-prompts button:hover {
+  background: #26263d;
+  border-color: #6c5f9f;
+}
+.pa-prompts svg:first-child {
+  color: #b9a3ff;
+}
+.pa-prompts svg:last-child {
+  color: #8290ab;
+  margin-left: auto;
+}
+.pa-item {
+  padding: 15px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.pa-item.user {
+  background: #222838;
+  padding: 11px 13px;
+  border-radius: 10px;
+  margin-top: 14px;
+}
+.pa-label {
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.pa-label span {
+  color: #9faac2;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+.pa-text,
+.pa-text pre,
+.pa-diff pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pa-text pre,
+.pa-text code,
+.pa-diff pre {
+  font: 11.5px/1.65 var(--mono);
+}
+.pa-text pre,
+.pa-text code {
+  background: #10141e;
+  color: #b4d8fc;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.pa-text pre {
+  padding: 10px;
+}
+.pa-edit {
+  margin-top: 14px;
+}
+.pa-diff {
+  border: 1px solid #343c51;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #10141e;
+  margin: 7px 0;
+}
+.pa-diff button {
+  width: 100%;
+  background: #212735;
+  padding: 8px 10px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.pa-diff button span {
+  margin-left: auto;
+  color: #65dcc1;
+}
+.pa-diff button b {
+  color: #ff9caa;
+}
+.pa-diff pre {
+  margin: 0;
+  max-height: 205px;
+  overflow: auto;
+  color: #aab3c7;
+}
+.pa-diff pre div {
+  padding: 2px 8px;
+}
+.pa-diff .ins {
+  color: #92eac8;
+  background: #173531;
+}
+.pa-diff .del {
+  color: #ffb1bd;
+  background: #3a222e;
+}
+.pa-valid,
+.pa-decide span {
+  color: #72dcca;
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.pa-decide {
+  margin-top: 11px;
+}
+.pa-decide button {
+  background: #262d3d;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 6px 9px;
+  font-weight: 550;
+}
+.pa-decide .pa-apply,
+.pa-send button {
+  background: #b9a2ff;
+  color: #1a1237;
+}
+.pa-decide .pa-apply:hover,
+.pa-send button:hover {
+  background: #d2c2ff;
+  color: #181228;
+}
+.pa-warning {
+  color: #ffcb85;
+  font-size: 12px;
+}
+.pa-busy {
+  padding: 14px 0;
+  color: #b7a6ff;
+  font-size: 12px;
+}
+.pa-busy svg {
+  animation: rot-patch 1s linear infinite;
+}
+@keyframes rot-patch {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pa-foot {
+  padding: 9px 14px 12px;
+  flex: none;
+}
+.pa-modes {
+  background: #10141e;
+  border-radius: 7px;
+  padding: 3px;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.pa-modes button {
+  text-align: center;
+  font-weight: 550;
+  flex: 1;
+  color: #a6afc5;
+  font-size: 12px;
+  padding: 5px 2px;
+  border-radius: 5px;
+}
+.pa-modes button[aria-pressed="true"] {
+  background: #352e50;
+  color: #ddceff;
+}
+.pa-input {
+  padding: 11px 12px 9px;
+  background: #11151e;
+  border-radius: 10px;
+  border: 1px solid #424962;
+}
+.pa-input:focus-within {
+  border-color: #ab90ff;
+  box-shadow: 0 0 0 2px #9478ff18;
+}
+.pa-context {
+  font: 10.5px var(--mono);
+  color: #b8a9fc;
+  gap: 5px;
+}
+.pa-context b {
+  font:
+    10px "Inter Variable",
+    sans-serif;
+}
+.pa-context .pa-explain {
+  margin-left: auto;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #d1c4ff;
+  background: #332b50;
+  font:
+    500 10px "Inter Variable",
+    sans-serif;
+}
+.pa-input textarea {
+  display: block;
+  resize: none;
+  outline: none !important;
+  width: 100%;
+  height: clamp(48px, 8vh, 100px);
+  background: none;
+  padding: 8px 0;
+  border: 0;
+  line-height: 1.55;
+  color: #e6eafb;
+}
+.pa-input textarea::placeholder {
+  color: #8592ad;
+}
+.pa-send {
+  justify-content: space-between;
+  font-size: 11px;
+  color: #a5afca;
+}
+.pa-send input {
+  margin: 0;
+  accent-color: #a78df6;
+}
+.pa-hint {
+  font-size: 10.5px;
+  color: #97a1b8;
+  text-align: center;
+  margin-top: 9px;
+}
+@media (max-width: 900px) {
+  .pa {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 7;
+    width: min(100%, 390px);
+    box-shadow: -8px 8px 30px #070b1555;
+  }
+}
+@media (max-height: 640px) {
+  .pa-zero {
+    padding-top: 12px;
+  }
+  .pa-orbit,
+  .pa-hint {
+    display: none;
+  }
+  .pa-prompts {
+    margin-top: 10px;
+  }
+  .pa-foot {
+    padding: 6px 10px;
+  }
+  .pa-input textarea {
+    height: 40px;
+  }
+  .pa-input {
+    padding: 7px 10px;
+  }
+  .pa-top {
+    height: 36px;
+  }
+}

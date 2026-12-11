@@ -1,0 +1,445 @@
+.idecp {
+  --cp-bg: #11151e;
+  --cp-line: #2a3140;
+  --cp-text: #d5deed;
+  --cp-sub: #929db1;
+  --cp-mint: #62dbc4;
+  --cp-lilac: #b5a4ff;
+  --cp-coral: #ff939f;
+  --cp-font: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+  container-type: inline-size;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font: 12px/1.55 var(--cp-font);
+  text-align: left;
+  user-select: text;
+}
+.idecp * {
+  box-sizing: border-box;
+  scrollbar-color: #404958 transparent;
+  scrollbar-width: thin;
+}
+.idecp button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.idecp button:not(:disabled):hover {
+  color: #f8f9ff;
+  background: #ffffff0e;
+}
+.idecp button:focus-visible {
+  outline: 1px solid var(--cp-lilac);
+  outline-offset: -1px;
+}
+.idecp button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.idecp svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  stroke-width: 1.8;
+}
+.idecp .cp-pass {
+  color: var(--cp-mint);
+}
+.idecp .cp-error,
+.idecp .idecp-error {
+  color: var(--cp-coral);
+}
+.idecp .cp-changed,
+.idecp .cp-prompt {
+  color: var(--cp-lilac);
+}
+.idecp .cp-output {
+  color: #a3b2c9;
+}
+.idecp-strip,
+.idecp-tabs,
+.idecp-controls,
+.idecp-check,
+.idecp-patch > div:first-child,
+.idecp-tty form,
+.idecp-branch {
+  display: flex;
+  align-items: center;
+}
+.idecp-strip {
+  height: 34px;
+  flex-shrink: 0;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--cp-line);
+  font:
+    540 12px/1.2 "Inter Variable",
+    Arial,
+    sans-serif;
+  padding: 0 7px 0 13px;
+  gap: 8px;
+  color: var(--cp-sub);
+  user-select: none;
+}
+.idecp-tabs {
+  height: 100%;
+  gap: 17px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.idecp-tabs button {
+  transition: none;
+  border-bottom: 2px solid transparent;
+  padding: 2px 0 0;
+  border-radius: 0;
+  height: 100%;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.idecp-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--cp-lilac);
+  color: #f1efff;
+}
+.idecp-tabs button:not(:disabled):hover {
+  background: transparent;
+}
+.idecp-tabs button span {
+  background: #252e40;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font: 520 10.5px/1.25 var(--cp-font);
+}
+.idecp-controls {
+  gap: 3px;
+  flex-shrink: 0;
+}
+.idecp-controls button,
+.idecp-check > button:last-child,
+.idecp-carts button,
+.idecp-patch > div:first-child > button:last-child {
+  width: 24px;
+  height: 23px;
+  color: var(--cp-sub);
+}
+.idecp-controls .cp-run {
+  width: auto;
+  color: var(--cp-mint);
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+.idecp-controls .cp-run svg {
+  width: 12px;
+  height: 12px;
+}
+.idecp-tty,
+.idecp-results {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.idecp-tty {
+  padding: 8px 14px;
+  cursor: text;
+  line-height: 1.65;
+}
+.idecp-line,
+.idecp-intro,
+.idecp-error {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.idecp-intro {
+  color: var(--cp-sub);
+  margin: 0 0 3px;
+}
+.idecp-intro span {
+  color: #b4bfd2;
+}
+.idecp-intro b {
+  color: var(--cp-text);
+  font-weight: 550;
+}
+.idecp-tty form {
+  gap: 9px;
+  margin: 2px 0;
+  min-height: 21px;
+}
+.idecp-tty form > span {
+  color: var(--cp-mint);
+  max-width: 30%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.idecp-tty .idecp-branch {
+  color: var(--cp-lilac);
+  gap: 4px;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+.idecp-tty .idecp-branch svg {
+  height: 12px;
+  width: 12px;
+}
+.idecp-tty form > b {
+  color: var(--cp-sub);
+  font-weight: 500;
+}
+.idecp-tty form:focus-within > b {
+  color: var(--cp-mint);
+}
+.idecp .idecp-tty input {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  min-width: 30px;
+  border-radius: 0;
+  background: transparent;
+  flex: 1;
+  width: 0;
+  color: #f3f6ff;
+  font: inherit;
+  line-height: inherit;
+  box-shadow: none;
+  outline: none;
+  caret-color: var(--cp-mint);
+}
+.idecp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px;
+  height: 100%;
+  color: var(--cp-sub);
+  text-align: center;
+}
+.idecp-error {
+  padding: 8px 14px;
+  background: #ff718009;
+}
+.idecp-check {
+  gap: 8px;
+  padding: 0 9px 0 14px;
+  min-height: 27px;
+  border-bottom: 1px solid #202632;
+}
+.idecp-check button:first-of-type {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 3px 4px 3px 0;
+  border-radius: 0;
+}
+.idecp-check button:first-of-type:disabled {
+  opacity: 1;
+}
+.idecp-check strong {
+  min-width: min(37%, 240px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.idecp-check button:first-of-type span {
+  color: var(--cp-sub);
+  overflow-wrap: anywhere;
+}
+.idecp-check button:first-of-type svg {
+  color: var(--cp-sub);
+  margin-left: auto;
+  opacity: 0;
+}
+.idecp-check button:first-of-type:hover svg {
+  opacity: 1;
+}
+.idecp-check > button:last-child {
+  flex-shrink: 0;
+}
+.idecp .idecp-carts {
+  width: 100%;
+  margin: 0;
+  color: var(--cp-text);
+  white-space: nowrap;
+  border-spacing: 0;
+  border-collapse: separate;
+  font: inherit;
+}
+.idecp .idecp-carts th,
+.idecp .idecp-carts td {
+  text-align: left;
+  padding: 0 11px;
+  height: 25px;
+  border: none;
+  border-bottom: 1px solid #202632;
+  background: transparent;
+  font: inherit;
+}
+.idecp .idecp-carts th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  font:
+    540 11px "Inter Variable",
+    Arial,
+    sans-serif;
+  color: var(--cp-sub);
+  background: #161c27;
+}
+.idecp .idecp-carts td:first-child,
+.idecp .idecp-carts th:first-child {
+  padding-left: 14px;
+}
+.idecp .idecp-carts td:last-child {
+  padding: 0 9px;
+  width: 32px;
+}
+.idecp .idecp-carts td:nth-child(2) {
+  color: var(--cp-sub);
+}
+.idecp .idecp-carts td.cp-changed {
+  color: var(--cp-lilac);
+}
+.idecp .idecp-carts td.cp-error {
+  color: var(--cp-coral);
+}
+.idecp .idecp-carts tbody tr:hover {
+  background: #ffffff06;
+}
+.idecp-patch > div:first-child {
+  justify-content: space-between;
+  padding: 0 9px 0 10px;
+  height: 27px;
+  background: #191f2b;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--cp-line);
+}
+.idecp-patch > div:first-child > button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  height: 100%;
+  gap: 8px;
+}
+.idecp-patch > div:first-child > button:first-child svg {
+  color: var(--cp-sub);
+}
+.idecp-code {
+  min-width: 100%;
+  overflow-x: auto;
+  padding: 3px 0;
+}
+.idecp-code button {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  grid-template-columns: 40px 40px 26px 1fr;
+  gap: 0;
+  min-height: 20px;
+  white-space: pre;
+  text-align: left;
+  border-radius: 0;
+  padding: 0 10px 0 0;
+}
+.idecp-code button.cp-add {
+  color: #a1ead4;
+  background: #32cb9620;
+}
+.idecp-code button.cp-remove {
+  color: #ffacb8;
+  background: #f059711a;
+}
+.idecp-code button:hover {
+  box-shadow: inset 3px 0 var(--cp-lilac);
+}
+.idecp-code button span {
+  text-align: right;
+  padding-right: 7px;
+  color: #8392aa;
+  user-select: none;
+}
+.idecp-code button b {
+  text-align: center;
+  font-weight: 500;
+  user-select: none;
+}
+.idecp-code button code {
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  tab-size: 2;
+}
+.idecp-skip {
+  padding-left: 40px;
+  color: var(--cp-sub);
+}
+@container (max-width:620px) {
+  .idecp-tabs {
+    gap: 12px;
+  }
+  .idecp-tty .idecp-branch,
+  .idecp-controls button > span {
+    display: none;
+  }
+  .idecp-check button:first-of-type {
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+  }
+  .idecp-check button:first-of-type svg {
+    display: none;
+  }
+  .idecp-check strong {
+    white-space: normal;
+  }
+  .idecp-tty,
+  .idecp-check {
+    padding-left: 10px;
+  }
+  .idecp-strip {
+    padding: 0 5px 0 10px;
+  }
+}
+@container (max-width:430px) {
+  .idecp-tabs {
+    gap: 10px;
+  }
+  .idecp-tabs button span {
+    display: none;
+  }
+  .idecp-strip {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .idecp-controls {
+    gap: 0;
+  }
+  .idecp .idecp-code button {
+    grid-template-columns: 30px 30px 18px 1fr;
+  }
+}

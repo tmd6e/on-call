@@ -1,0 +1,61 @@
+.internet-status {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100dvh;
+  padding: 4vw;
+  background:
+    linear-gradient(120deg, #111f34f2, #21405682),
+    url(/coast.svg) center/cover #173045;
+}
+.internet-status header,
+.internet-status .exit-online {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #176560;
+}
+.internet-status header {
+  text-transform: uppercase;
+  font: 650 12px var(--mono);
+  letter-spacing: 1.1px;
+  border-bottom: 1px solid #d5d8d5;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.internet-status .paper p {
+  color: #415268;
+  line-height: 1.55;
+  margin: 10px 0 22px;
+}
+.internet-status .exit-online {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 10px 0 0;
+  margin-top: 14px;
+  background: none;
+  border: 0;
+}
+.internet-status [role="progressbar"] {
+  height: 5px;
+  background: #dce6e1;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.internet-status i {
+  display: block;
+  background: #137b73;
+  height: 100%;
+  width: 40%;
+  animation: joining 1.35s infinite alternate ease-in-out;
+}
+@keyframes joining {
+  to {
+    transform: translateX(155%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .internet-status i {
+    animation: none;
+  }
+}

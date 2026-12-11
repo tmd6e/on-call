@@ -1,0 +1,54 @@
+name: on-call
+services:
+  game:
+    build: .
+    image: on-call:local
+    init: true
+    ports:
+      - "127.0.0.1:3210:3210"
+    volumes: ["games:/app/data"]
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3210}
+      PAYMENT_PROBE: http://payments:8080/authorize
+      REDIS_URL: redis://queue:6379
+      METRICS_PORT: "9210"
+    depends_on: [payments,queue]
+    restart: unless-stopped
+  payments:
+    image: node:26-bookworm-slim
+    user: node
+    volumes: ["./payments.mjs:/srv/payments.mjs:ro"]
+    command: ["node","/srv/payments.mjs"]
+    restart: unless-stopped
+  queue:
+    image: redis:7-alpine
+    restart: unless-stopped
+  warehouse:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: analyst
+      POSTGRES_DB: shifts
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:?Set WAREHOUSE_PASSWORD}
+    volumes: ["analytics:/var/lib/postgresql/data"]
+    restart: unless-stopped
+  worker:
+    image: on-call:local
+    build: .
+    depends_on: [warehouse,queue]
+    environment:
+      PGHOST: warehouse
+      PGUSER: analyst
+      PGPASSWORD: ${WAREHOUSE_PASSWORD:?Set WAREHOUSE_PASSWORD}
+      PGDATABASE: shifts
+      REDIS_URL: redis://queue:6379
+    command: ["node","worker.mjs"]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+volumes:
+  games:
+  analytics:
+
